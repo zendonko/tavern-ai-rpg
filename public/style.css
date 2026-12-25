@@ -36,7 +36,7 @@ select{padding:8px}.hp{color:#ff998b}.stats,#choices{display:grid;grid-template-
 .choice strong{color:var(--gold)}.choice span{display:block;font-size:12px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#f9ddaf;color:#152427;border-radius:10px;padding:14px 20px;width:max-content;max-width:95%;box-shadow:0 4px 30px #0007}
 @media(max-width:850px){.layout{display:block}#choices{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:17px}header{height:64px;padding:0 4%}.brand{font-size:18px;gap:6px}#status{font-size:12px}#home{min-height:calc(100svh - 64px);background:linear-gradient(0deg,#081216 3%,#081216df 46%,transparent 80%),url('night.svg') 76% top/auto 65% no-repeat;align-items:end}.intro{padding:30vh 5vw 7vh;width:100%}.intro p{margin:18px 0}h1{font-size:clamp(41px,10vw,64px);margin:14px 0}.row{flex-wrap:wrap;gap:8px}.row button{flex:auto}#mode{order:3;width:100%}nav{gap:7px}.choice{padding:10px}.scene p,article p{font-size:18px}button{padding:11px;font-size:14px}small{font-size:11px}h2{font-size:28px}}
-#gate{max-width:320px;margin-bottom:14px}
+
 .start{max-width:365px;margin:12px 0;flex-wrap:nowrap}
 .start button{flex:1;white-space:nowrap;padding:13px 10px}
 #friend{min-width:0;flex:1.55;letter-spacing:2px;text-transform:uppercase}
@@ -49,7 +49,7 @@ dialog textarea{min-height:74px}
 fieldset{border:1px solid var(--line);border-radius:8px;margin:16px 0}
 fieldset input{display:inline;width:auto;margin-right:10px;accent-color:var(--gold)}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#gate{max-width:none}dialog .row,#list button{margin:14px 0}#list article{margin:18px 0}
+dialog .row,#list button{margin:14px 0}#list article{margin:18px 0}
 #short,#key{font-family:monospace;text-align:center;color:var(--gold)}
 #short{font-size:24px;letter-spacing:4px;width:185px}
 #key{font-size:clamp(12px,3.8vw,18px);padding:12px 3px}

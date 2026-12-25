@@ -24,7 +24,7 @@ const request=z.discriminatedUnion('type',[
  z.strictObject({type:z.literal('saveHero'),profile}),
  z.strictObject({type:z.literal('generate'),origin:origin.optional(),idea:z.string().trim().min(3).max(500)}),
  z.strictObject({type:z.literal('custom'),profile,nick:z.string().trim().min(1).max(24)}),
- z.strictObject({type:z.literal('create'),code:z.string().max(100).optional(),campaign:campaign.optional()}),
+ z.strictObject({type:z.literal('create'),campaign:campaign.optional()}),
  z.strictObject({type:z.literal('world'),enabled:z.boolean(),round:z.int()}),
  z.strictObject({type:z.literal('rekey')}),
  z.strictObject({type:z.literal('manage'),op:z.enum(['close','open','rotate','reset'])}),
@@ -119,7 +119,7 @@ export function run(file:string,transport=fetch){
     const r=JSON.parse(String(row.doc)) as RecordRoom
     return member(r)?[{room:'@'+row.id,title:r.g.campaign.title,updated:r.updated,hero:roster(r.g)[r.seats[uid]]?.name,host:r.owner===uid}]:[]
    }).sort((a,b)=>b.updated-a.updated)
-   s.emit('lobby',{needed:!!process.env.CREATE_CODE,list})
+   s.emit('lobby',{list})
   }else{
    const r=read(id)
    if(r&&old&&!locks.has(id)){
@@ -145,7 +145,6 @@ export function run(file:string,transport=fetch){
     if(q.type==='rekey')return ack({recovery:issue(uid)})
     if(q.type==='create'&&!id){
      if(!quota('new'+ip,12))throw new Notice('Лимит создания комнат.')
-     if(process.env.CREATE_CODE&&q.code!==process.env.CREATE_CODE)throw new Notice('Неверный код создания комнаты.')
      const room=token(),code=invite(db)
      db.prepare('INSERT INTO rooms VALUES(?,?)').run(room,JSON.stringify({owner:uid,seats:{},g:fresh(q.campaign),code,closed:false,updated:Date.now()}))
      return ack({room:'@'+room,code,recovery:first(uid)})

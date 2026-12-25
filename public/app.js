@@ -50,8 +50,8 @@ socket.on('migrated',r=>{
  for(const k of ['o','p'])localStorage.removeItem(room+k)
  delete auth.owner;delete auth.player;personal(r)
 })
-socket.on('lobby',({needed,list})=>{
- $('gate').hidden=!needed;$('list').replaceChildren()
+socket.on('lobby',({list})=>{
+ $('list').replaceChildren()
  if(!list.length)add($('list'),'p','Здесь появятся созданные вами истории и партии, где у вас есть герой.')
  for(const c of list){
   const block=add($('list'),'article','')
@@ -138,7 +138,7 @@ $('config').onsubmit=e=>{
  e.preventDefault()
  const campaign={lore:$('loreBox').hidden?undefined:$('lore').value,title:$('name').value,custom:!!$('scenario').selectedIndex,opening:$('opening').value,setting:option('setting'),rules:$('rules').value,freedom:$('freedom').value,full:$('full').checked,tone:option('tone'),tropes:[...document.querySelectorAll('fieldset input:checked')].map(i=>i.value),bans:$('bans').value,secrets:$('secrets').value}
  $('create').disabled=true
- send('create',{campaign,code:$('code').value},r=>{$('setup').close();personal(r,()=>go(r.room))})
+ send('create',{campaign},r=>{$('setup').close();personal(r,()=>go(r.room))})
  setTimeout(()=>$('create').disabled=false,1600)
 }
 $('invite').onclick=()=>show('share')

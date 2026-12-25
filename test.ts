@@ -8,7 +8,6 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {once} from 'node:events'
-delete process.env.CREATE_CODE
 delete process.env.GEMINI_API_KEY
 delete process.env.GROQ_API_KEY
 process.env.AI_MODE='mock'
@@ -60,11 +59,23 @@ test('Пять игроков, гонка за героя, права, сбои 
   })
   return s
  }
+ const visitor=(await session()).cookie
+ const firstVisitor=await connect(visitor)
+ const own=await cmd(firstVisitor,'create')
+ assert.match(own.code,/^[ACDEFGHJKMNPQRTUVWXY34679]{8}$/)
+ assert((await connect(visitor,own.room)).view.host)
  const admin=(await session()).cookie
+ assert.equal((await connect(admin)).list.length,0)
+ await connect(admin,own.room,true)
  const campaign={rules:'Строгий реализм',freedom:'Строго',full:false,custom:true,title:'Фонари',opening:'Каждую ночь пропадает фонарь',setting:'Паропанк',tone:'Тревожный',tropes:['Артефакт'],bans:'Без пауков',secrets:'PRIVATE_SECRET'}
  const {room,code,recovery}=await cmd(await connect(admin),'create',{campaign})
  assert.match(code,/^[ACDEFGHJKMNPQRTUVWXY34679]{8}$/)
  assert(recovery)
+ assert.notEqual(own.code,code)
+ const guest=await connect(visitor,code)
+ assert(guest.view.guest&&!guest.view.host)
+ assert((await cmd(guest,'manage',{op:'reset'})).error)
+ assert.deepEqual((await connect(visitor)).list.map(x=>x.room),[own.room])
  let host=await connect(admin,room)
  const keys=await Promise.all(heroes.slice(0,5).map(async()=>(await session()).cookie))
  const team=await Promise.all(keys.map(k=>connect(k,code)))
