@@ -1,0 +1,17 @@
+services:
+  game:
+    build: .
+    image: tavern-rpg:local
+    container_name: tavern-rpg
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3100"
+    ports:
+      - "127.0.0.1:3100:3100"
+    volumes:
+      - tavern-data:/app/data
+volumes:
+  tavern-data:
+    name: tavern-data

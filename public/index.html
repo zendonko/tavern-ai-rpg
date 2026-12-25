@@ -1,0 +1,117 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Трактир на краю тумана</title><link rel="stylesheet" href="/style.css?v=routes2"><script defer src="/socket.io/socket.io.js"></script><script defer src="/app.js?v=routes2"></script></head><body>
+<header><div class="brand"><svg width="37" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 1 37 11V29L20 39 3 29V11Z M20 1 9 26H31L20 1M9 26 3 11 20 15 37 11 31 26 20 39 9 26 M20 15 9 26M20 15 31 26"/></svg>Седьмая свая</div><button id="featuresButton" aria-haspopup="dialog" aria-controls="featureBook"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Возможности</button><span id="status">Соединяемся…</span></header>
+<main id="home" hidden><div class="intro"><small>✦ &nbsp; Приключение на один вечер</small><h1>Трактир<br>на краю тумана</h1><p>Дорога исчезла. Гонец не вернулся.<br>А из погреба доносится колокольный звон.</p><div class="row start"><button id="new">Новая история</button><button id="mine" class="outline">Мои истории</button></div><form id="enter" class="row start"><input aria-label="Код друга" id="friend" placeholder="Код друга" maxlength="8" required><button>Войти</button></form><div class="row start"><button class="plain" id="myHeroes">Мои герои</button><button class="plain" id="restore">Восстановить доступ</button></div><div class="meta">5–8 друзей · d20 · Общий журнал</div></div></main><dialog id="setup"><form id="config"><small>Новая кампания</small><h2>С чего начнём?</h2><div id="gate" hidden><label>Код создания комнаты<input type="password" id="code" placeholder="Код организатора" autocomplete="off"></label><small>Нужен только организатору. Код для друзей появится после создания комнаты.</small></div>
+<label>Сценарий<select id="scenario"><option>Трактир на краю тумана</option><option>Своя история</option></select></label>
+<label>Название<input id="name" maxlength="80" placeholder="Можно оставить пустым"></label>
+<label hidden id="premise">Завязка<textarea id="opening" maxlength="700" placeholder="В шахтёрском посёлке каждую ночь пропадает один фонарь…"></textarea></label>
+<div class="pair"><label>Место и эпоха<select id="setting"><option value="">По сценарию</option><option>Современная Россия</option><option>S.T.A.L.K.E.R.</option><option>Наруто</option><option>Skyrim</option><option>Тёмное фэнтези</option><option>Паропанк</option><option>Космический вестерн</option><option>Свой</option></select><input id="settingOwn" hidden maxlength="100" placeholder="Своё место и эпоха"></label>
+<label>Тон<select id="tone"><option value="">На выбор Мастера</option><option>Серьёзный</option><option>Комедийный</option><option>Тревожный</option><option>Свой</option></select><input hidden id="toneOwn" maxlength="100" placeholder="Свой тон"></label></div>
+<label id="loreBox" hidden>Соблюдение лора<select id="lore"><option>Строгий канон</option><option selected>Расширенный канон</option><option>Альтернативная вселенная</option></select><span id="loreHint" class="muted"></span></label>
+<label>Правила мира<select id="rules"><option>Строгий реализм</option><option>Редкие аномалии</option><option>Фэнтези</option></select></label>
+<label>Свобода повествования<select id="freedom"><option>Строго</option><option>Гибко</option><option>Похуй, импровизируй</option></select></label>
+<div class="worldbox"><label class="switch"><input id="full" type="checkbox">Миша, всё хуйня, давай полную импровизацию мира</label><p class="muted" id="ruleHelp"></p></div>
+<fieldset><legend>Тропы · по желанию</legend><label><input type="checkbox" value="Проклятый артефакт">Проклятый артефакт</label><label><input type="checkbox" value="Подозрительный трактирщик">Подозрительный трактирщик</label><label><input type="checkbox" value="Предательство союзника">Предательство союзника</label></fieldset>
+<label>Чего не должно быть<textarea id="bans" maxlength="500" placeholder="Запреты важнее тропов"></textarea></label>
+<label>Тайны Мастера<textarea id="secrets" maxlength="750" autocomplete="off" placeholder="Только организатор и Мастер"></textarea></label>
+<div class="row"><button id="create">Создать комнату</button><button type="button" class="outline dismiss">Назад</button></div></form></dialog>
+<dialog id="upgrade" aria-labelledby="growthTitle"><div class="row"><h2 id="growthTitle">Развитие героя</h2><button class="dismiss" aria-label="Закрыть">×</button></div><div id="growthChoices"></div><button class="outline dismiss">Решить позже</button></dialog>
+<dialog id="stories"><small>Библиотека</small><h2>Мои истории</h2><div id="list"></div><button class="plain rekey">Личный код</button><button class="outline dismiss">Закрыть</button></dialog>
+<dialog id="restoreBox"><form id="recover"><h2>Вернуться к историям</h2><p>Введите личный код. Прежняя сессия завершится. Если здесь есть другие истории, сначала сохраните их личный код.</p><input required id="personalCode" autocomplete="off" placeholder="Личный код восстановления"><div class="row"><button>Восстановить</button><button type="button" class="outline dismiss">Назад</button></div></form></dialog>
+<dialog id="private"><small>Только для вас</small><h2>Сохраните личный код</h2><p>Он возвращает все ваши истории и права. Не отправляйте его друзьям. После восстановления код изменится.</p><input readonly id="key"><div class="row"><button id="copyKey">Скопировать</button><button class="outline dismiss">Сохранил</button></div></dialog>
+
+<main id="game" hidden>
+<div class="row top"><a href="/#stories">← Мои истории</a><button class="plain rekey">Личный код</button></div><h2 id="storyName"></h2><nav><strong id="round"></strong><span id="mode"></span><button class="outline" id="invite">Пригласить друзей</button></nav>
+<div class="worldbox"><div id="worldInfo"></div><div id="change" role="status"></div><details id="facts" hidden><summary>Факты мира</summary><div id="canon"></div></details><label class="switch" hidden id="switch"><input id="toggleWorld" type="checkbox">Миша, всё хуйня, давай полную импровизацию мира</label><div class="muted" id="worldHelp"></div></div><section id="picker"><small>Выбор героя</small><h2>Кто отправится в путь?</h2><input id="nick" placeholder="Ваш ник" maxlength="24" autocomplete="off"><div class="row customBar"><button id="makeHero">Создать героя</button><button class="outline" id="fromLibrary">Мои герои</button></div><small>Готовые герои</small><div id="choices"></div></section>
+<div id="admin" hidden><button class="outline" id="reset">Начать заново</button><button class="plain" id="settings">Настройки истории</button></div><div class="layout" id="world"><div>
+<section class="scene"><small id="chapter"></small><h2 id="title"></h2><p id="desc"></p><div id="progress"></div></section>
+<section id="controls"><div id="personal"><div class="row"><label for="action">Ваш ход</label><select id="kind"><option value="действие">Действие</option><option value="бой">Атака</option><option value="зелье">Живица +6 HP</option></select></div><textarea maxlength="360" id="action" placeholder="Что вы делаете? Например, осматриваю стол гонца…"></textarea></div><div class="row"><button id="act">Отправить действие</button><button id="resolve" class="outline">Разрешить ход</button></div><div id="info"></div></section>
+<section><small>Общий журнал</small><div id="log"></div></section></div>
+<aside><section id="sheet"></section><section><small id="count"></small><div id="party"></div></section><section><details><summary>Как играть</summary><p>Опишите действие. Его можно заменить до закрытия хода. Организатор может продолжить без опоздавших.</p><p>Бросок d20 с бонусом должен достичь сложности. Накапливайте успехи. Если все проверки провалены, угроза может отнять 1–3 HP. Лечение расходует один предмет вместо проверки. При 0 HP герой пропускает ходы до привала.</p><p>В финале обычные действия укрепляют доверие. Атака наносит d6 + 2 урона при успехе. Противник отвечает ударом до 6 HP. Победить можно любым путём.</p><p>Сохраните ссылку. Возвращайтесь в том же браузере. Никому не передавайте данные хранилища сайта.</p></details></section></aside></div></main>
+<dialog id="details"><small>Настройки истории</small><div id="summary"></div><button class="outline dismiss">Назад</button></dialog><dialog id="share"><small>Приглашение</small><h2 id="inviteState"></h2><div class="row"><input id="short" readonly><button id="copyShort">Копировать код</button></div><div class="row"><button class="outline" id="toggle"></button><button class="outline" id="rotate">Сменить код</button></div><input readonly id="link"><p id="hint"></p><div class="row"><button id="copy">Копировать ссылку</button><button class="outline" id="close">Закрыть</button></div></dialog><div role="status" id="toast" popover="manual" hidden></div>
+<dialog id="library" aria-labelledby="libTitle">
+<div class="row"><h2 id="libTitle">Мои герои</h2><button class="outline dismiss">Закрыть</button></div>
+<p class="muted">Анкеты видны только вам. В новую историю герой входит с полным здоровьем и стартовыми вещами.</p>
+<div id="savedHeroes"></div><button id="blankHero">Создать героя</button></dialog>
+<dialog id="editor" aria-labelledby="heroTitle">
+<form id="characterForm" autocomplete="off">
+<div class="row"><div><small>Личная анкета</small><h2 id="heroTitle">Свой герой</h2></div><button class="outline dismiss" type="button">Закрыть</button></div>
+<fieldset id="realmEditor" hidden disabled></fieldset>
+<div class="worldbox" id="generator"><label>Идея персонажа<textarea id="idea" maxlength="500" placeholder="Михаил, 34 года. Электрик метро, боится тесных тоннелей и ищет пропавшего брата."></textarea></label>
+<button id="generate" type="button">Создать с ИИ</button><div class="muted" id="genHelp"></div></div>
+<div class="lineFields"><label>Имя<input id="cName" required minlength="2" maxlength="36" placeholder="Михаил"></label><label>Возраст<input type="number" id="cAge" min="1" max="999" required></label></div>
+<label>Профессия или роль<input id="cRole" required minlength="2" maxlength="60" placeholder="Электрик метро"></label>
+<label class="switch" id="fantasyChoice"><input type="checkbox" id="isFantasy">Герой фэнтези</label>
+<fieldset id="fantasyFields" hidden disabled>
+<legend>Происхождение и мастерство</legend>
+<div class="pair">
+<label>Раса<select id="race"><option>Человек</option><option>Эльф</option><option>Гном</option><option>Дворф</option><option>Полурослик</option><option>Полуорк</option><option>Драконорождённый</option><option>Своя</option></select><input id="raceOwn" hidden maxlength="48" minlength="2" placeholder="Название расы"></label>
+<label>Класс<select id="archetype"><option>Воин</option><option>Маг</option><option>Следопыт</option><option>Жрец</option><option>Друид</option><option>Бард</option><option>Плут</option><option>Паладин</option><option>Изобретатель</option><option>Свой</option></select><input id="archetypeOwn" hidden maxlength="48" minlength="2" placeholder="Название класса"></label>
+</div>
+<small>Способности и заклинания</small>
+<p class="muted">До шести умений. Укажите цель и эффект, затем условия и цену. Мастер учтёт их в сцене. Числа в описании не меняют HP и вещи напрямую.</p>
+<div id="powers"></div>
+<div class="row"><button type="button" class="outline" id="addPower">+ Способность</button><button type="button" id="addSpell">+ Заклинание</button></div>
+</fieldset>
+<label>Внешность<textarea id="cLooks" maxlength="240" placeholder="Как вас узнают при встрече?"></textarea></label>
+<label>Предыстория<textarea id="cPast" maxlength="600" placeholder="Что произошло до начала приключения? Где вы бывали, кого знаете?"></textarea></label>
+<div class="pair"><label>Характер<input id="cTraits" maxlength="160"></label><label>Страхи и ограничения<input id="cFear" maxlength="160"></label></div>
+<label>Мотивация<input id="cGoal" maxlength="160" placeholder="Чего вы хотите добиться?"></label>
+<label>Личная тайна<textarea id="cSecret" maxlength="240" placeholder="Необязательно. Видят только вы и Мастер."></textarea></label>
+<p class="muted">Анкета передаётся Мастеру. Сюжет может намекнуть на тайну. Не вводите реальные секреты.</p>
+<label>Навыки · до трёх через запятую<input id="cSkills" required maxlength="112" placeholder="Электрика, ремонт, переговоры"></label>
+<label>Снаряжение · до трёх предметов<input id="cGear" required maxlength="112" placeholder="Мультиметр, фонарь, отвёртка"></label>
+<div class="worldbox">
+<div class="row"><strong>Характеристики</strong><span id="budget" aria-live="polite"></span></div>
+<div id="points"></div>
+<div class="muted" id="hpPreview"></div><div class="muted">Распределите 8 очков, максимум 4 на каждую характеристику. Подходящий навык добавит ещё +2 к проверке.</div></div>
+<label id="alias">Ваш ник в комнате<input id="heroNick" maxlength="24" placeholder="Для списка игроков"></label>
+<div class="row heroActions"><button type="submit" class="outline" id="saveCharacter">Сохранить в «Мои герои»</button><button id="pickCharacter" type="submit">Войти в игру</button></div>
+<div class="muted">Сохраните анкету перед входом, если хотите использовать её в других историях. Позже это можно сделать из листа героя.</div>
+</form></dialog>
+<dialog id="featureBook" aria-labelledby="featuresTitle">
+ <div class="guideHead">
+  <div class="row"><h2 id="featuresTitle">Возможности</h2><button class="dismiss" aria-label="Закрыть возможности">×</button></div>
+  <div role="tablist" aria-label="Разделы возможностей">
+   <button role="tab" id="siteTab" aria-selected="true" aria-controls="siteGuide">Сайт</button>
+   <button role="tab" id="playTab" aria-selected="false" tabindex="-1" aria-controls="playGuide">Игра</button>
+   <button role="tab" id="aiTab" aria-selected="false" tabindex="-1" aria-controls="aiGuide">ИИ-Мастер</button>
+  </div>
+ </div>
+ <div class="guideBody">
+  <div role="tabpanel" id="siteGuide" aria-labelledby="siteTab" tabindex="0">
+   <h3>Один мир на всю компанию</h3>
+   <p>Соберите 5–8 друзей. Откройте игру в браузере на компьютере или телефоне. У каждого будет свой герой, а сцена и журнал общие.</p>
+   <div class="guidePair">
+    <div><small>Организатору</small><h4>Создайте историю</h4><p>Нажмите «Новая история» и введите код создания. В поле «Место и эпоха» выберите мир. S.T.A.L.K.E.R., Наруто и Skyrim включают «Свою историю» с готовой завязкой. Её можно переписать. Проверьте правила, нажмите «Создать комнату» и сохраните личный код, если он появится. В комнате нажмите «Пригласить друзей» и скопируйте ссылку или код из восьми символов.</p></div>
+    <div><small>Друзьям</small><h4>Займите место</h4><p>Откройте ссылку из «Пригласить друзей» или введите код из 8 символов на главной. Укажите ник и выберите свободного героя.</p></div>
+   </div>
+   <h4>Вернитесь в любой момент</h4><p>В «Моих историях» нажмите «Продолжить». Даже если все закроют вкладки, сохранятся герои, вещи, журнал и отправленные действия незакрытого раунда.</p>
+   <aside class="guideNote"><b>Личный код храните у себя.</b> На новом устройстве выберите «Восстановить доступ». Сохраните выданный взамен код. Друзьям нужен только код комнаты.</aside>
+   <details><summary>Как управлять комнатой?</summary><p>Организатор может закрыть вход или сменить приглашение. Участники останутся в игре. «Начать заново» очистит героев, прогресс и журнал, сохранив настройки и приглашение.</p></details>
+  </div>
+  <div role="tabpanel" id="playGuide" aria-labelledby="playTab" tabindex="0" hidden>
+   <details><summary>Что меняют лор и происхождение?</summary><p>Выберите мир и режим лора до создания комнаты. Строгий канон ограничивает происхождение списком мира, расширенный допускает совместимые дополнения, альтернативный разрешает изменить историю. Полная импровизация снимает сюжетные ограничения. Описание действия не меняет счётчики напрямую.</p><p>Наруто · Настройте деревню, клан и стихию. Достигните уровня 3 для ранга тюнина и 5 для дзёнина. Техники тратят чакру, тайдзюцу её экономит.</p><p>Зона · Выберите группировку, профессию и защиту. В режиме редких аномалий примените детектор для поиска артефактов. Обменивайте их у торговцев. Броня уменьшает урон, облучение мешает проверкам.</p><p>Skyrim · Выберите расу, фракцию, школу и ремесло. За задания получите материалы для изготовления предметов. Изучайте слова силы по порядку. Крик имеет общую перезарядку и не тратит ману.</p></details>
+   <details><summary>Как повысить уровень?</summary><p>Мастер оценивает действие в 0–20 опыта. При провале вы получите половину с округлением вниз, за лечение предметом — 5. Когда группа достигает цели главы, участники получают ещё 20–30 опыта. Пропуск, невыполненное условие или ожидание согласия на цену опыта не дают.</p><p>В окне «Улучшить героя» можно придумать своё умение или нажать «Предложить с ИИ». Мастер учтёт расу, класс, прошлое и последние действия героя. Выберите вариант, при желании измените его и подтвердите изучение. Генерация не расходует очки.</p><p>Пороги уровней со второго по шестой — 35, 85, 150, 230 и 325 опыта. В листе героя нажмите «Улучшить героя». Каждый уровень даёт +1 к одной характеристике и одно умение. Заклинания доступны в фэнтези. Прогресс хранится в этой истории, в библиотеке остаётся исходная анкета.</p></details>
+   <h3>Один раунд, несколько замыслов</h3>
+   <p>Механик чинит турникет, журналист расспрашивает дежурного, а врач помогает пассажиру. Каждый отправляет одно действие и может заменить его, пока раунд открыт.</p>
+   <details><summary>Как создать своего персонажа?</summary><p>В комнате нажмите «Создать героя». Заполните анкету или опишите идею для ИИ, затем проверьте черновик. Укажите до трёх навыков и предметов. Распределите 8 очков между четырьмя характеристиками. Подходящий навык даёт +2. Мастер учитывает биографию, страхи и цели. «Мои герои» хранит стартовые анкеты отдельно от прогресса партий.</p></details><details><summary>Как придумать заклинание?</summary><p>В кампании с правилами «Фэнтези» укажите расу и класс своего героя. Добавьте способность или заклинание. Например, «Голос стекла» позволяет услышать последнюю фразу, произнесённую возле окна, если коснуться целого стекла. В листе героя нажмите «Применить», уточните цель и отправьте ход. Перезарядка 1 означает, что после попытки придётся пропустить один раунд перед следующим применением.</p></details><h4>Когда все готовы</h4><p>В отряде видно, кто уже сделал ход. Организатор нажимает «Разрешить ход». Если кто-то отошёл, можно продолжить без него.</p>
+   <aside class="guideNote"><small>Пример проверки ремонта</small>
+   <div class="sum">d20 (9) + 2 за разум + 2 за навык = 13</div>
+   При сложности 13 это успех. В реалистичном мире профессиональный навык даёт +2, если у героя есть подходящее снаряжение.</aside>
+   <h4>Что меняется по ходу игры</h4><p>Успехи продвигают отряд к следующей сцене. В журнале видны действия, броски, изменения здоровья и рассказ Мастера. В листе героя можно проверить запас HP и инвентарь.</p>
+   <details><summary>Как лечиться и чем закончить историю?</summary><p>Выберите лечение вместо обычного действия. Оно расходует предмет и возвращает до 6 HP. В финале можно договориться или вступить в бой. Успешная атака наносит d6 + 2 урона.</p></details>
+  </div>
+  <div role="tabpanel" id="aiGuide" aria-labelledby="aiTab" tabindex="0" hidden>
+   <h3>Мастер подхватывает ваши идеи</h3>
+   <p>ИИ через OpenRouter, Google AI Studio или GroqCloud играет за встречных персонажей, предлагает проверки и объединяет поступки группы в одну сцену. Сервер бросает кубики и сохраняет результат. При повторе рассказа урон не применяется второй раз.</p>
+   <aside class="guideNote"><small>Пример · без отправки хода</small><h4>«Зачаровываю турникет»</h4>
+    <label for="guideMode">Как отреагирует Мастер?</label>
+    <select id="guideMode"><option>Строгий реализм</option><option>Редкие аномалии</option><option>Фэнтези</option><option>Полная импровизация</option></select>
+    <p id="guideAnswer" aria-live="polite"></p>
+   </aside>
+   <h4>Сколько свободы дать Мастеру?</h4><p>Строгая подача держится завязки, гибкая допускает новые линии, а вольная позволяет абсурд и резкие повороты. Даже самый нелепый сюжет сам по себе не включает магию.</p>
+   <details><summary>Что меняет полная импровизация?</summary><p>Организатор может разрешить новые способности и законы мира. Во время игры переключение действует со следующего раунда. Мастер может принять идею сразу, предложить цену или назначить бросок. Вступившие в силу правила появляются в «Фактах мира».</p></details>
+   <details><summary>Что Мастер помнит и кому видны тайны?</summary><p>Мастер получает настройки, текущую сцену, героев, факты мира и недавние события. Запреты важнее тропов. Поле «Тайны Мастера» видят организатор и модель. ИИ может ошибиться или пересказать детали, поэтому не вводите в игру пароли и личные данные.</p><p>В режиме «Локальный мастер» игра работает по шаблонам без запросов к ИИ.</p></details>
+  </div>
+ </div>
+</dialog></body></html>
