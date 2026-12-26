@@ -148,3 +148,7 @@ body:has(#featureBook[open]){overflow:hidden}
 .training{padding:14px 0;border-block:1px solid var(--line);margin:14px 0}.learnForm button,.suggestions button{width:100%}.training .powerEditor select{width:100%}.training button{white-space:normal;overflow-wrap:anywhere}
 
 .pathLine{display:flex;justify-content:space-between;gap:8px;margin:.45rem 0}.pathLine strong{color:#edce95}.path h4{margin:10px 0}.path,.path h4,#realmEditor{overflow-wrap:anywhere;min-width:0}#loreHint{display:block;margin:6px 0}
+.listHint{font-size:.87rem;opacity:.85;margin:0 0 12px;overflow-wrap:anywhere}
+#editor textarea[aria-invalid=true]{border-color:#f59b83}
+#editor textarea[aria-invalid=true]+.listHint{color:#ffb39e;opacity:1}
+#sheet .talent,#sheet .items,#savedHeroes .talent{overflow-wrap:anywhere}

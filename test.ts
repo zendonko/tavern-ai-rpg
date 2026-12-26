@@ -292,6 +292,12 @@ test('Анкета, права, библиотека и навыки на обо
  const org=await open(admin,r.room),p=await open(key,r.code)
  const draft=await cmd(p,'generate',{idea:'Электрик из метро'})
  assert.deepEqual(draft.profile,bio)
+ const extended={...bio,name:'Артём',skills:['Наблюдательность','Исследование следов на мокрой каменистой почве','А'.repeat(160)],gear:['Блокнот','Измерительная рейка длиной 1,5 метра (деления, рукоять)','Часы']}
+ assert(!(await cmd(p,'saveHero',{profile:extended})).error)
+ assert.deepEqual((await cmd(p,'library')).profiles[0],extended)
+ assert(!profile.safeParse({...extended,gear:['А'.repeat(161)]}).success)
+ assert(!profile.safeParse({...extended,skills:['Раз','раз']}).success)
+ assert(!profile.safeParse({...extended,skills:['Раз','Два','Три','Четыре']}).success)
  await cmd(p,'saveHero',draft)
  assert.deepEqual((await cmd(org,'library')).profiles,[])
  assert((await cmd(p,'custom',{nick:'X',profile:{...bio,bonus:[4,4,4,4]}})).error)
@@ -308,7 +314,7 @@ test('Анкета, права, библиотека и навыки на обо
  const back=await open(key,r.room)
  assert.deepEqual(back.view.players[0].profile,bio)
  const other=await cmd(await open(admin),'create')
- const reuse=await open(key,other.code),saved=(await cmd(reuse,'library')).profiles[0]
+ const reuse=await open(key,other.code),saved=(await cmd(reuse,'library')).profiles.find((item:any)=>item.name===bio.name)
  assert.deepEqual(saved,bio)
  await cmd(reuse,'custom',{profile:saved,nick:'Друг'})
  assert.equal(reuse.view.log.length,0);assert.equal(reuse.view.players[0].hp,reuse.view.heroes[8].max)

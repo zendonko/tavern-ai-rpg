@@ -3,7 +3,7 @@ import {z} from 'zod'
 import type {Game} from './game.js'
 import {isPrivate} from './campaign.js'
 const text=(max:number,min=0)=>z.string().trim().min(min).max(max)
-const choices=(n:number)=>z.array(text(36,2)).min(1).max(n).refine(a=>new Set(a.map(x=>x.toLowerCase())).size===a.length)
+const choices=(n:number)=>z.array(text(160,2)).min(1).max(n).refine(a=>new Set(a.map(x=>x.toLowerCase())).size===a.length)
 export const power=z.strictObject({
  kind:z.enum(['Способность','Заклинание']),name:text(48,2),effect:text(300,3),limits:text(140),cooldown:z.int().min(0).max(5)
 })
@@ -68,7 +68,7 @@ export async function generate(idea:string,g:Game,transport=fetch,selected?:Orig
  for(const field of ['gear','skills']){
   if(Array.isArray(data[field])){
    const names=new Set<string>()
-   data[field]=data[field].filter((x:unknown)=>typeof x==='string').map((x:string)=>x.replace(/[,;]/g,' ').trim().slice(0,36)).filter((x:string)=>{
+   data[field]=data[field].filter((x:unknown)=>typeof x==='string').map((x:string)=>x.replace(/[,;]/g,' ').trim().slice(0,160)).filter((x:string)=>{
     const key=x.toLowerCase()
     if(x.length<2||names.has(key)||/^(живица|старый жетон|перевязочный пакет)$/iu.test(x))return false
     names.add(key);return true

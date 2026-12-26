@@ -310,6 +310,39 @@ if(route==='features'){
 const labels={age:'Возраст',looks:'Внешность',past:'Предыстория',traits:'Характер',fear:'Страхи и ограничения',goal:'Мотивация',secret:'Личная тайна'}
 const fields=['name','age','role','looks','past','traits','fear','goal','secret','skills','gear']
 const field=k=>$('c'+k[0].toUpperCase()+k.slice(1))
+function parseList(value){
+ const items=[]
+ let start=0,depth=0
+ for(let i=0;i<value.length;i++){
+  const c=value[i]
+  if(c==='('||c==='['||c==='«')depth++
+  if(c===')'||c===']'||c==='»')depth=Math.max(0,depth-1)
+  if(c===','&&/\d/.test(value[i-1])&&/\d/.test(value[i+1]))continue
+  if(c==='\n'||(!depth&&(c===','||c===';'||c==='，'))){
+   items.push(value.slice(start,i).trim());start=i+1
+   if(c==='\n')depth=0
+  }
+ }
+ items.push(value.slice(start).trim())
+ return items.filter(Boolean)
+}
+function checkList(k,submit=false){
+ const el=field(k),title=k==='gear'?'Снаряжение':'Навыки'
+ const items=parseList(el.value),keys=items.map(x=>x.toLowerCase())
+ let error=''
+ if(!items.length&&submit)error='добавьте хотя бы один пункт.'
+ else if(items.length>3)error='получилось '+items.length+' пунктов. Оставьте до трёх. Уточнения с запятыми заключите в скобки.'
+ else for(const [i,x] of items.entries()){
+  const first=keys.indexOf(keys[i])
+  if(x.length<2||x.length>160)error='пункт №'+(i+1)+' содержит '+x.length+' симв. Допустимо от 2 до 160.'
+  else if(first!==i)error='пункт №'+(i+1)+' повторяет пункт №'+(first+1)+'.'
+  if(error)break
+ }
+ el.setAttribute('aria-invalid',String(!!error))
+ put(k+'Hint',error?'«'+title+'» — '+error:'Пунктов '+items.length+' из 3'+(items.length?' · Символов в каждом — '+items.map(x=>x.length).join(', '):''))
+ return error?null:items
+}
+for(const k of ['skills','gear'])field(k).oninput=()=>checkList(k)
 const attr=['Сила','Ловкость','Разум','Влияние']
 let scores=[2,2,2,2],draftVersion=0
 function drawPoints(){
@@ -340,6 +373,7 @@ function populate(data={}){
   if(state.world.setting==='Наруто'){$('cSkills').placeholder='Разведка, скрытность';$('cGear').placeholder='Кунай, свиток'}
  }
  for(const k of fields)field(k).value=Array.isArray(data[k])?data[k].join(', '):data[k]??''
+ checkList('skills');checkList('gear')
  scores=[...(data.bonus||[2,2,2,2])];drawPoints()
 }
 function editor(data){
@@ -400,9 +434,12 @@ $('characterForm').onsubmit=e=>{
  for(const k of fields){
   const val=field(k).value.trim()
   if(k==='gear'||k==='skills'){
-   const a=val.split(/[,;]+/).map(x=>x.trim()).filter(Boolean)
-   if(!a.length||a.length>3||a.some(x=>x.length<2||x.length>36)||new Set(a.map(x=>x.toLowerCase())).size!==a.length)return notice('Укажите 1–3 разных названия по 2–36 символов через запятую.')
-   profile[k]=a
+   const items=checkList(k,true)
+   if(!items){
+    field(k).focus();field(k).scrollIntoView({block:'center'})
+    return
+   }
+   profile[k]=items
   }else profile[k]=k==='age'?Number(val):k==='role'&&!val&&profile.fantasy?profile.fantasy.archetype:val
  }
  if(scores.reduce((a,b)=>a+b,0)!==8)return notice('Распределите все 8 очков')
